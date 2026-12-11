@@ -22,7 +22,7 @@ def show_fx_rates(fx_data):
 
         # Notional amount
         notional = st.number_input(
-            "Enter Notional Amount",
+            "Notional Amount (Base Currency)",
             min_value=0.0,
             value=1000000.0,
             step=1.0
@@ -51,7 +51,7 @@ def show_fx_rates(fx_data):
         current_fx_rate = fx_close[selected_pair].iloc[-1]
 
         st.metric(
-            "Current FX Rate",
+            "Latest Historical FX Rate",
             f"{current_fx_rate:.4f}"
         )
     with metric2:

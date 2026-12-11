@@ -4,10 +4,10 @@ import streamlit as st
 def desk_overview(monthly_df, spy_data):
     monthly_df = monthly_df.copy()
     # --------------------------------------------------------
-    # 1. Monthly Desk Returns vs SPY Returns
+    # 1. Monthly Desk P&L / Notional vs SPY Returns (%)
     # --------------------------------------------------------
 
-    st.header("Monthly Desk Returns vs SPY Returns (%)")
+    st.header("Monthly Desk P&L / Notional vs SPY Returns (%)")
 
     # Calculate monthly SPY returns
     spy_monthly_returns = (
@@ -26,7 +26,7 @@ def desk_overview(monthly_df, spy_data):
     returns_comparison = pd.concat(
         [
             spy_monthly_returns.rename("SPY Returns"),
-            monthly_df["trade_returns"].rename("Desk Returns")
+            monthly_df["pnl_to_notional_pct"].rename(" Desk P&L / Notional")
         ],
         axis=1,
         join="inner"
@@ -39,21 +39,22 @@ def desk_overview(monthly_df, spy_data):
     # Display monthly returns chart
     st.bar_chart(
         returns_comparison,
-        color=["#A8D5BA", "#00543C"]
+        color=["#A8D5BA", "#00543C"],
+        stack=False
     )
 
     # --------------------------------------------------------
-    # 2. Desk Capital Growth
+    # 2. Illustrative Capital Growth ($100,000 Initial Capital)
     # --------------------------------------------------------
 
-    st.header("Desk Capital Growth ($100,000 Initial Capital)")
+    st.header("Illustrative Capital Growth ($100,000 Initial Capital)")
 
     initial_capital = 100_000
 
-    # Compound monthly desk returns
+    # Compound monthly desk P&L / Notional
     monthly_df["capital_growth"] = (
         initial_capital
-        * (1 + monthly_df["trade_returns"] / 100).cumprod()
+        * (1 + monthly_df["pnl_to_notional_pct"] / 100).cumprod()
     )
 
     # Convert monthly index to timestamps

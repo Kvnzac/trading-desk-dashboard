@@ -5,12 +5,17 @@ def show_risk_analytics(monthly_df):
 
     st.header("Risk Analytics")
 
+    st.caption(
+    "Risk metrics are estimated using monthly P&L-to-notional "
+    "ratios as a proxy for portfolio returns."
+    )
+
     col1, col2 = st.columns(2)
 
     with col1:
         # Annualized Volatility
         monthly_df["monthly_returns"] = (
-                monthly_df["trade_returns"].dropna() / 100
+                monthly_df["pnl_to_notional_pct"].dropna() / 100
         )
 
         annualized_volatility = (
@@ -68,7 +73,7 @@ def show_risk_analytics(monthly_df):
             f"{max_drawdown:.2%}"
         )
 
-        # Historical VaR
+        # 	Monthly Historical VaR (95%)
         confidence_level = 0.95
 
         historical_var = -monthly_df[
@@ -76,12 +81,14 @@ def show_risk_analytics(monthly_df):
         ].quantile(1 - confidence_level)
 
         st.metric(
-            "Historical VaR (95%)",
+            "Monthly Historical VaR (95%)",
             f"{historical_var:.2%}"
         )
 
-    st.subheader("Portfolio Drawdown")
+    st.subheader("Illustrative Portfolio Drawdown")
 
+    monthly_df.index = monthly_df.index.to_timestamp()
+ 
     st.line_chart(
         monthly_df["drawdown"] * 100,
         x_label="Month",

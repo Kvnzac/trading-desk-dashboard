@@ -1,7 +1,20 @@
+# Virtual environments
 .venv/
-.idea/
+venv/
+
+# Python
 __pycache__/
 *.pyc
-.DS_Store
-.env
+.pytest_cache/
+
+# IDE
+.idea/
+.vscode/
 .agents/
+
+# Operating system
+.DS_Store
+
+# Secrets
+.env
+.streamlit/secrets.toml

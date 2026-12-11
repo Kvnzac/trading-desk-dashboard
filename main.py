@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import yfinance as yf
+from pathlib import Path
 from tabs.tab4_fx_rates import show_fx_rates
 from tabs.tab3_trader_analytics import show_trader_analytics
 from tabs.tab2_risk_analytics import show_risk_analytics
@@ -29,6 +30,9 @@ tab1, tab2, tab3, tab4 = st.tabs([
 # 2. DATA LOADING
 # ============================================================
 
+BASE_DIR = Path(__file__).resolve().parent
+DATA_PATH = BASE_DIR / "data" / "desk_trades.csv"
+
 @st.cache_data
 def load_data():
     spy_data = yf.download(
@@ -48,7 +52,7 @@ def load_data():
     )
 
     trades = pd.read_csv(
-        "desk_trades.csv",
+        DATA_PATH,
         parse_dates=["exit_date"],
         index_col="exit_date"
     )
@@ -79,7 +83,7 @@ monthly_df = df.groupby("month")[
     ["trade_results", "notional_usd"]
 ].sum()
 
-monthly_df["trade_returns"] = (
+monthly_df["pnl_to_notional_pct"] = (
     monthly_df["trade_results"]
     / monthly_df["notional_usd"]
 ) * 100
